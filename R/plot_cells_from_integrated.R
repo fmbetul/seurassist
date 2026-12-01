@@ -4,11 +4,12 @@
 #' UMAP of a per-sample Seurat object, using barcode information from an
 #' integrated object.
 #'
-#' @param integrated A Seurat object. An integrated or merged object that includes
-#'   data from multiple samples.
+#' @param integrated A Seurat object (an integrated or merged object that includes
+#'   data from multiple samples), or its [extract_metadata()] object.
 #' @param ClusterName A character string specifying the name of the cell type or
 #'   cluster whose cells are to be visualised.
-#' @param sample A Seurat object containing scRNA-seq data for a specific sample.
+#' @param sample A Seurat object for a specific sample, or its
+#'   [extract_metadata()] object (needs a UMAP embedding).
 #' @param cluster_col A string specifying the metadata column that holds cluster or cell type
 #'   labels. Default is "celltype".
 #'
@@ -23,12 +24,12 @@ plot_cells_from_integrated <- function(integrated, ClusterName, sample, cluster_
 
   sample_name <- as.character(substitute(sample))
 
-  if (!cluster_col %in% colnames(integrated[[]])) {
+  if (!cluster_col %in% colnames(.meta_of(integrated))) {
     stop("Column '", cluster_col, "' not found in integrated metadata.")
   }
 
   # Get barcodes for the target cluster in the integrated object
-  meta <- integrated[[]][, cluster_col, drop = FALSE]
+  meta <- .meta_of(integrated)[, cluster_col, drop = FALSE]
   cell.barcodes <- rownames(meta[meta[[cluster_col]] == ClusterName, , drop = FALSE])
 
   # Retain only barcodes belonging to the target sample
@@ -41,6 +42,7 @@ plot_cells_from_integrated <- function(integrated, ClusterName, sample, cluster_
     warning("No cells found for cluster '", ClusterName, "' in sample '", sample_name, "'.")
   }
 
+  sample <- .lite_seurat(sample)
   DefaultAssay(sample) <- "RNA"
 
   if (cluster_col %in% colnames(sample[[]])) {

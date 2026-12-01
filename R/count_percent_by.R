@@ -6,7 +6,8 @@
 #' in that column. It is useful for summarising cell type distributions or other
 #' categorical metadata within single-cell datasets.
 #'
-#' @param object A Seurat object.
+#' @param object A Seurat object, or a lightweight metadata object from
+#'   [extract_metadata()].
 #' @param metadata A character string specifying the column name in the metadata
 #'   to summarise (e.g., "celltype", "sample", or "cluster").
 #' @param colname A character string giving the desired name for the category column
@@ -37,11 +38,12 @@
 #' @export
 count_percent_by <- function(object, metadata, colname = "CellType", sort = TRUE) {
 
-  if (!metadata %in% colnames(object[[]])) {
+  meta <- .meta_of(object)
+  if (!metadata %in% colnames(meta)) {
     stop("Column '", metadata, "' not found in object metadata.")
   }
 
-  df <- as.data.frame(table(object[[]][[metadata]])) %>%
+  df <- as.data.frame(table(meta[[metadata]])) %>%
     dplyr::rename(!!colname := "Var1", Count = "Freq") %>%
     dplyr::mutate(Percent = round(100 * .data$Count / sum(.data$Count), 1))
 

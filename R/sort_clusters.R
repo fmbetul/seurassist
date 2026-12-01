@@ -5,9 +5,9 @@
 #' non-numeric level, are returned untouched, so it is safe to apply across a
 #' whole metadata table.
 #'
-#' @param obj Seurat object.
+#' @param obj Seurat object, or a metadata object from [extract_metadata()].
 #' @param col Metadata column name.
-#' @return The Seurat object with `col` re-levelled.
+#' @return The input object with `col` re-levelled.
 #' @seealso [sort_all_clusters()], [sorted_levels()]
 #' @examples
 #' \dontrun{
@@ -15,27 +15,28 @@
 #' }
 #' @export
 sort_clusters <- function(obj, col) {
-  if (!col %in% colnames(obj@meta.data))
+  meta <- .meta_of(obj)
+  if (!col %in% colnames(meta))
     stop("column '", col, "' not found in the object metadata", call. = FALSE)
-  lvls <- levels(obj@meta.data[[col]])
+  lvls <- levels(meta[[col]])
   if (is.null(lvls) || anyNA(suppressWarnings(as.numeric(lvls)))) return(obj)
-  obj@meta.data[[col]] <- factor(obj@meta.data[[col]],
-                                 levels = lvls[order(as.numeric(lvls))])
+  meta[[col]] <- factor(meta[[col]], levels = lvls[order(as.numeric(lvls))])
+  if (.is_metadata(obj)) obj$meta.data <- meta else obj@meta.data <- meta
   obj
 }
 
 #' Apply [sort_clusters()] to every metadata column matching a pattern
 #'
-#' @param obj Seurat object.
+#' @param obj Seurat object, or a metadata object from [extract_metadata()].
 #' @param pattern Regular expression matched against metadata column names.
-#' @return The Seurat object with all matching columns re-levelled.
+#' @return The input object with all matching columns re-levelled.
 #' @examples
 #' \dontrun{
 #' obj <- sort_all_clusters(obj, pattern = "_clusters_res")
 #' }
 #' @export
 sort_all_clusters <- function(obj, pattern = "_clusters_res") {
-  for (cl in grep(pattern, colnames(obj@meta.data), value = TRUE))
+  for (cl in grep(pattern, colnames(.meta_of(obj)), value = TRUE))
     obj <- sort_clusters(obj, cl)
   obj
 }

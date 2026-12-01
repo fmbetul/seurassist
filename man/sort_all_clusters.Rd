@@ -7,12 +7,12 @@
 sort_all_clusters(obj, pattern = "_clusters_res")
 }
 \arguments{
-\item{obj}{Seurat object.}
+\item{obj}{Seurat object, or a metadata object from [extract_metadata()].}
 
 \item{pattern}{Regular expression matched against metadata column names.}
 }
 \value{
-The Seurat object with all matching columns re-levelled.
+The input object with all matching columns re-levelled.
 }
 \description{
 Apply [sort_clusters()] to every metadata column matching a pattern

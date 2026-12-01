@@ -46,8 +46,9 @@ validate_qc_remove_statuses <- function(statuses,
 # decision function usable in tests with no Seurat installed.
 .qc_meta <- function(x) {
   if (is.data.frame(x)) return(x)
-  if (isTRUE(methods::is(x, "Seurat"))) return(x@meta.data)
-  stop("expected a data.frame of cell metadata or a Seurat object, got: ",
+  if (isTRUE(methods::is(x, "Seurat")) || .is_metadata(x)) return(.meta_of(x))
+  stop("expected a data.frame of cell metadata, a Seurat object or an ",
+       "extract_metadata() object, got: ",
        paste(class(x), collapse = "/"), call. = FALSE)
 }
 

@@ -12,11 +12,13 @@ plot_cells_from_sample(
 )
 }
 \arguments{
-\item{sample}{A Seurat object that contains the sample data.}
+\item{sample}{A Seurat object that contains the sample data, or a metadata
+object from [extract_metadata()] (needs a UMAP embedding).}
 
 \item{ClusterName}{A string specifying the cell type or cluster name to highlight.}
 
-\item{integrated}{An integrated Seurat object containing merged data from multiple samples.}
+\item{integrated}{An integrated Seurat object containing merged data from
+multiple samples, or its [extract_metadata()] object.}
 
 \item{cluster_col}{A string specifying the metadata column that holds cluster or cell type
 labels. Default is "celltype".}

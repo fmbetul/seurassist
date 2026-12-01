@@ -7,7 +7,8 @@
 count_percent_by(object, metadata, colname = "CellType", sort = TRUE)
 }
 \arguments{
-\item{object}{A Seurat object.}
+\item{object}{A Seurat object, or a lightweight metadata object from
+[extract_metadata()].}
 
 \item{metadata}{A character string specifying the column name in the metadata
 to summarise (e.g., "celltype", "sample", or "cluster").}

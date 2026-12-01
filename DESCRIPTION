@@ -21,9 +21,10 @@ Imports:
     rlang,
     scales,
     stats,
-    methods
-Suggests:
+    methods,
     Matrix,
+    SeuratObject
+Suggests:
     knitr,
     rmarkdown,
     withr,

@@ -7,12 +7,12 @@
 sort_clusters(obj, col)
 }
 \arguments{
-\item{obj}{Seurat object.}
+\item{obj}{Seurat object, or a metadata object from [extract_metadata()].}
 
 \item{col}{Metadata column name.}
 }
 \value{
-The Seurat object with `col` re-levelled.
+The input object with `col` re-levelled.
 }
 \description{
 Lexical factor order puts cluster 10 between 1 and 2. This reorders a factor

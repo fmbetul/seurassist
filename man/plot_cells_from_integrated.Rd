@@ -12,13 +12,14 @@ plot_cells_from_integrated(
 )
 }
 \arguments{
-\item{integrated}{A Seurat object. An integrated or merged object that includes
-data from multiple samples.}
+\item{integrated}{A Seurat object (an integrated or merged object that includes
+data from multiple samples), or its [extract_metadata()] object.}
 
 \item{ClusterName}{A character string specifying the name of the cell type or
 cluster whose cells are to be visualised.}
 
-\item{sample}{A Seurat object containing scRNA-seq data for a specific sample.}
+\item{sample}{A Seurat object for a specific sample, or its
+[extract_metadata()] object (needs a UMAP embedding).}
 
 \item{cluster_col}{A string specifying the metadata column that holds cluster or cell type
 labels. Default is "celltype".}

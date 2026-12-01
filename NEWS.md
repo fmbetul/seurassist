@@ -1,6 +1,14 @@
 # seurassist (development version)
 
 ## New
+* `extract_metadata()` / `read_metadata()` save and load a lightweight object
+  (`meta.data` + all reduction embeddings, no expression), written as
+  `<name>_metadata.rds`. `count_percent_by()`, `sort_clusters()`,
+  `sort_all_clusters()`, `plot_cells_from_sample()`,
+  `plot_cells_from_integrated()` and the QC table functions now accept it in
+  place of a full Seurat object. Functions needing expression
+  (`save_qc_file()`, feature/violin/dot plots, `apply_qc_thresholds()`) still
+  need the full object.
 * `export_qc_sample()` writes a lightweight per-sample QC file (a few per-cell
   columns, the verdict, summary and optional threshold/flag tables) instead of
   a Seurat object.
