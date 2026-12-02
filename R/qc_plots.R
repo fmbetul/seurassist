@@ -32,6 +32,7 @@ QC_METRIC_LABELS <- c(
   nucleosome_signal  = "Nucleosome signal",
   blacklist_ratio    = "Blacklist ratio",
   frip_ccre          = "FRiP (cCRE)",
+  frip               = "FRiP",
   atac_fragments     = "ATAC fragments",
   scDblFinder.score  = "Doublet score",
   nCount_CRISPR      = "Guide UMIs (all features)",

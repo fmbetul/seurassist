@@ -25,7 +25,13 @@ Imports:
     Matrix,
     SeuratObject
 Suggests:
+    AnnotationDbi,
     knitr,
+    limma,
+    org.Hs.eg.db,
+    scDblFinder,
+    Signac,
+    SingleCellExperiment,
     rmarkdown,
     withr,
     testthat (>= 3.0.0)

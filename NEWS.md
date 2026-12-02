@@ -1,6 +1,16 @@
 # seurassist (development version)
 
 ## New
+* Per-sample processing helpers for snRNA-seq / Multiome: `run_rna_embedding()`,
+  `run_atac_embedding()`, `run_wnn_embedding()`, `call_doublets()`,
+  `build_atac_assay()`, `add_atac_qc_metrics()`, `flag_mito_features()`,
+  `percent_of_features()` and `write_run_info()`.
+* Ensembl-keyed gene-symbol harmonisation of Cell Ranger matrices:
+  `read_harmonized_counts()`, `build_ensembl_symbol_map()`,
+  `harmonize_counts_by_ensembl()`, `read_cellranger_features()`,
+  `write_harmonization_logs()`, `strip_ensembl_version()`.
+* `Signac`, `scDblFinder`, `SingleCellExperiment`, `org.Hs.eg.db`, `limma` and
+  `AnnotationDbi` added to `Suggests` (needed only by the functions above).
 * `extract_metadata()` / `read_metadata()` save and load a lightweight object
   (`meta.data` + all reduction embeddings, no expression), written as
   `<name>_metadata.rds`. `count_percent_by()`, `sort_clusters()`,
