@@ -90,6 +90,9 @@
 #'   `"singlet"`); ignored if absent.
 #' @param thresholds Optional [compute_qc_thresholds()] output for this sample.
 #' @param group_flags Optional [flag_bad_qc_groups()] output for this sample.
+#' @param file_prefix Optional prefix for the file name (e.g. `"01c_"` to record
+#'   the writing script); the file is `qc_dir/cells/<file_prefix><sample>.rds`.
+#'   Pass the same value to [build_qc_report()].
 #' @return The path of the written `.rds` file, invisibly.
 #' @seealso [build_qc_report()]
 #' @examples
@@ -118,7 +121,8 @@ export_qc_sample <- function(x,
                              fail_col    = "QC_fail_reason",
                              doublet_col = "scDblFinder.class",
                              thresholds  = NULL,
-                             group_flags = NULL) {
+                             group_flags = NULL,
+                             file_prefix = "") {
   .check_sample_id(sample)
   if (!is.character(qc_dir) || length(qc_dir) != 1L || !nzchar(qc_dir))
     stop("`qc_dir` must be one folder path", call. = FALSE)
@@ -174,7 +178,7 @@ export_qc_sample <- function(x,
               created     = Sys.time())
 
   dir.create(file.path(qc_dir, "cells"), recursive = TRUE, showWarnings = FALSE)
-  path <- file.path(qc_dir, "cells", paste0(sample, ".rds"))
+  path <- file.path(qc_dir, "cells", paste0(file_prefix, sample, ".rds"))
   saveRDS(obj, path)
   message("Saved: ", path, " (", format(structure(file.size(path),
                                                   class = "object_size"),
@@ -212,6 +216,10 @@ export_qc_sample <- function(x,
 #' @param samples Optional character vector restricting the report to these
 #'   samples; default is every exported sample.
 #' @param report_file Name of the HTML file.
+#' @param cells_prefix Prefix of the exported file names to read (as
+#'   `file_prefix` in [export_qc_sample()]); only matching files are used.
+#' @param file_prefix Prefix added to every file written (HTML and CSVs), e.g.
+#'   `"01f_"`.
 #' @param title Report title.
 #' @param render Render the HTML report (`TRUE`) or write only the CSVs.
 #' @param max_cells_plot Cells per sample drawn in the scatter plot (evenly
@@ -245,7 +253,10 @@ build_qc_report <- function(qc_dir,
                             report_file    = "qc_report.html",
                             title          = "Per-sample QC report",
                             render         = TRUE,
-                            max_cells_plot = 5000) {
+                            max_cells_plot = 5000,
+                            cells_prefix   = "",
+                            file_prefix    = "") {
+  report_file <- paste0(file_prefix, report_file)
   if (!is.character(qc_dir) || length(qc_dir) != 1L || !dir.exists(qc_dir))
     stop("`qc_dir` does not exist: ", paste(qc_dir, collapse = ", "), call. = FALSE)
   if (!is.numeric(max_cells_plot) || length(max_cells_plot) != 1L ||
@@ -253,10 +264,11 @@ build_qc_report <- function(qc_dir,
     stop("`max_cells_plot` must be one positive number", call. = FALSE)
   files <- list.files(file.path(qc_dir, "cells"), pattern = "\\.rds$",
                       full.names = TRUE)
+  files <- files[startsWith(basename(files), cells_prefix)]
   if (!length(files))
     stop("no exported samples in ", file.path(qc_dir, "cells"),
          "; run export_qc_sample() first", call. = FALSE)
-  names(files) <- sub("\\.rds$", "", basename(files))
+  names(files) <- substring(sub("\\.rds$", "", basename(files)), nchar(cells_prefix) + 1L)
   if (!is.null(samples)) {
     miss <- setdiff(samples, names(files))
     if (length(miss))
@@ -301,18 +313,18 @@ build_qc_report <- function(qc_dir,
   }
 
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-  csv <- c(summary = file.path(output_dir, "qc_summary_all_samples.csv"))
+  csv <- c(summary = file.path(output_dir, paste0(file_prefix, "qc_summary_all_samples.csv")))
   utils::write.csv(summ, csv[["summary"]], row.names = FALSE)
   if (!is.null(breakdown)) {
-    csv[["removal_breakdown"]] <- file.path(output_dir, "qc_removal_breakdown.csv")
+    csv[["removal_breakdown"]] <- file.path(output_dir, paste0(file_prefix, "qc_removal_breakdown.csv"))
     utils::write.csv(breakdown, csv[["removal_breakdown"]], row.names = FALSE)
   }
   if (!is.null(thr)) {
-    csv[["thresholds"]] <- file.path(output_dir, "qc_thresholds_all_samples.csv")
+    csv[["thresholds"]] <- file.path(output_dir, paste0(file_prefix, "qc_thresholds_all_samples.csv"))
     utils::write.csv(thr, csv[["thresholds"]], row.names = FALSE)
   }
   if (!is.null(flags)) {
-    csv[["group_flags"]] <- file.path(output_dir, "qc_group_flags_all_samples.csv")
+    csv[["group_flags"]] <- file.path(output_dir, paste0(file_prefix, "qc_group_flags_all_samples.csv"))
     utils::write.csv(flags, csv[["group_flags"]], row.names = FALSE)
   }
   message("Wrote ", length(csv), " CSV file(s) to ", output_dir)
