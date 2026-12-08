@@ -104,6 +104,8 @@ qc_violin_panel <- function(meta, cluster_col, metric,
                    value   = meta[[metric]],
                    stringsAsFactors = FALSE)
   df <- df[is.finite(df$value), , drop = FALSE]
+  # zeros cannot sit on a log axis: draw them at 0.01 (display only)
+  if (log10_y) df$value[df$value <= 0] <- 0.01
 
   if (!is.null(flags)) {
     st <- stats::setNames(flags$status, as.character(flags$group))
